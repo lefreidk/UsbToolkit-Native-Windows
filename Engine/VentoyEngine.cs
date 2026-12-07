@@ -87,7 +87,7 @@ public static class VentoyEngine
 
         var root = new Dictionary<string, object>
         {
-            ["control"] = new[]
+            ["control"] = new object[]
             {
                 new { VTOY_DEFAULT_MENU_MODE = config.DisplayMode == "GUI" ? "1" : "0" },
                 new { VTOY_MENU_TIMEOUT = config.TimeoutSeconds.ToString() },
