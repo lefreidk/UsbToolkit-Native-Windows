@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>UsbToolkit</AssemblyName>
+    <RootNamespace>UsbToolkit.Windows</RootNamespace>
+    <Version>4.17.0</Version>
+    <Authors>Lefreid Khalil</Authors>
+    <Product>UsbToolkit</Product>
+    <Description>UsbToolkit by Lefreid Khalil — Rufus &amp; Ventoy USB Control Center for Windows</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\boot_bg_obsidian_grid.jpg" />
+    <Resource Include="Assets\boot_bg_circuit_dark.jpg" />
+    <Resource Include="Assets\boot_bg_aurora_slate.jpg" />
+    <Resource Include="Assets\app_icon.png" />
+  </ItemGroup>
+
+</Project>

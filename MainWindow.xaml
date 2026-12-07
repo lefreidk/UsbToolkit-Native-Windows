@@ -1,0 +1,379 @@
+<Window x:Class="UsbToolkit.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="UsbToolkit — Windows Desktop (Lefreid Khalil)"
+        Width="1180"
+        Height="780"
+        MinWidth="960"
+        MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        Icon="Assets/app_icon.png"
+        FontFamily="Segoe UI">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0"
+                Background="#10161B"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="20,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Brand -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="38" Height="38" CornerRadius="10" Margin="0,0,12,0"
+                            Background="#1B2A1A" BorderBrush="{StaticResource AccentBorderBrush}" BorderThickness="1">
+                        <Image Source="Assets/app_icon.png" Width="28" Height="28" Stretch="Uniform" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="UsbToolkit" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                        <TextBlock x:Name="SubtitleText" Text="WINDOWS CONTROL CENTER · LEFREID KHALIL"
+                                   FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Tab Switcher -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Button x:Name="NavHomeBtn" Content="Home" Click="OnNavClick" Tag="Home" Margin="4,0" Style="{StaticResource SecondaryButtonStyle}" />
+                    <Button x:Name="NavBootableBtn" Content="Bootable &amp; Ventoy" Click="OnNavClick" Tag="Bootable" Margin="4,0" Style="{StaticResource SecondaryButtonStyle}" />
+                    <Button x:Name="NavDevicesBtn" Content="Devices &amp; Hash" Click="OnNavClick" Tag="Devices" Margin="4,0" Style="{StaticResource SecondaryButtonStyle}" />
+                    <Button x:Name="NavSettingsBtn" Content="Settings" Click="OnNavClick" Tag="Settings" Margin="4,0" Style="{StaticResource SecondaryButtonStyle}" />
+                </StackPanel>
+
+                <!-- Scan USB -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="LangToggleBtn" Content="AR / EN" Click="OnToggleLanguage" Margin="0,0,8,0" Style="{StaticResource SecondaryButtonStyle}" />
+                    <Button x:Name="ScanUsbBtn" Content="Scan USB" Click="OnScanUsbClick" Style="{StaticResource PrimaryButtonStyle}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Workspace Content -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,20">
+            <Grid MaxWidth="1120">
+
+                <!-- HOME TAB -->
+                <StackPanel x:Name="HomeTabPanel" Visibility="Visible">
+                    <TextBlock Text="YOUR USB WORKSPACE" FontSize="11" FontWeight="Bold"
+                               Foreground="{StaticResource AccentBrush}" Margin="0,0,0,4" />
+                    <TextBlock x:Name="GreetingTitle" Text="Windows Native USB Control Center." FontSize="26" FontWeight="Bold" />
+                    <TextBlock x:Name="GreetingSub" Text="Direct Win32 PhysicalDrive flashing, ISO-9660 inspection, Rufus WUE, and Ventoy boot packs."
+                               FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,18" />
+
+                    <!-- Active Drive Card -->
+                    <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="ACTIVE USB TARGET" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="ActiveDriveTitle" Text="No removable USB drive detected"
+                                           FontSize="18" FontWeight="Bold" Margin="0,4,0,2" />
+                                <TextBlock x:Name="ActiveDriveMeta" Text="Plug in a USB flash drive and click Scan USB"
+                                           FontSize="12" FontFamily="Consolas" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <ProgressBar x:Name="ActiveDriveCapacityBar" Height="8" Minimum="0" Maximum="100" Value="0"
+                                             Margin="0,12,24,0" Background="#0E1419" Foreground="{StaticResource AccentBrush}" BorderThickness="0" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                <ComboBox x:Name="DriveSelectorCombo" Width="280" SelectionChanged="OnDriveSelectionChanged"
+                                          Style="{StaticResource DarkComboBoxStyle}" Margin="0,0,0,8" />
+                                <TextBlock x:Name="AdminStatusText" Text="Win32 Raw Disk Access: Checking..."
+                                           FontSize="11" HorizontalAlignment="Right" Foreground="{StaticResource AmberBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Quick Tools 2x2 Grid -->
+                    <TextBlock Text="Quick tools · 4 native utilities" FontSize="13" FontWeight="Bold" Margin="0,4,0,10" />
+                    <UniformGrid Columns="2" Rows="2">
+                        <Button Click="OnQuickToolClick" Tag="Bootable" Margin="0,0,8,8" Style="{StaticResource SecondaryButtonStyle}" HorizontalContentAlignment="Stretch">
+                            <StackPanel Margin="6">
+                                <TextBlock Text="Bootable USB (Rufus Engine)" FontSize="14" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
+                                <TextBlock Text="GPT/MBR setup &amp; sector-aligned PhysicalDrive writing" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Button>
+                        <Button Click="OnQuickToolClick" Tag="Ventoy" Margin="8,0,0,8" Style="{StaticResource SecondaryButtonStyle}" HorizontalContentAlignment="Stretch">
+                            <StackPanel Margin="6">
+                                <TextBlock Text="Ventoy Multi-Boot &amp; Boot Theme" FontSize="14" FontWeight="Bold" Foreground="{StaticResource BlueBrush}" />
+                                <TextBlock Text="Visual boot backgrounds, GRUB2 theme.txt &amp; ventoy.json" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Button>
+                        <Button Click="OnQuickToolClick" Tag="Devices" Margin="0,8,8,0" Style="{StaticResource SecondaryButtonStyle}" HorizontalContentAlignment="Stretch">
+                            <StackPanel Margin="6">
+                                <TextBlock Text="ISO-9660 &amp; Hash Verifier" FontSize="14" FontWeight="Bold" Foreground="{StaticResource AmberBrush}" />
+                                <TextBlock Text="Compute MD5, SHA-1, SHA-256 &amp; SHA-512 in 4MB chunks" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Button>
+                        <Button Click="OnQuickToolClick" Tag="Wue" Margin="8,8,0,0" Style="{StaticResource SecondaryButtonStyle}" HorizontalContentAlignment="Stretch">
+                            <StackPanel Margin="6">
+                                <TextBlock Text="Windows User Experience (WUE)" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="Bypass TPM/Secure Boot/NRO &amp; export autounattend.xml" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+
+                    <!-- Recent Activity -->
+                    <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <TextBlock Text="Recent Activity" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" />
+                                <Button Content="Clear" HorizontalAlignment="Right" Click="OnClearLogClick" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" />
+                            </Grid>
+                            <ListBox x:Name="ActivityLogList" Height="150" Background="#0E1419" BorderBrush="{StaticResource BorderBrush}"
+                                     Foreground="{StaticResource TextSecondaryBrush}" FontFamily="Consolas" FontSize="11" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- BOOTABLE & VENTOY TAB -->
+                <StackPanel x:Name="BootableTabPanel" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left: Rufus Bootable Flasher -->
+                        <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="RUFUS BOOTABLE USB WIZARD" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
+                                <TextBlock Text="Direct Win32 PhysicalDrive Writer" FontSize="17" FontWeight="Bold" Margin="0,2,0,12" />
+
+                                <Border Style="{StaticResource InnerBoxStyle}" Margin="0,0,0,12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                            <TextBlock x:Name="SelectedIsoNameText" Text="No ISO / IMG file selected" FontWeight="SemiBold" />
+                                            <TextBlock x:Name="SelectedIsoMetaText" Text="Choose a local .iso or .img to inspect CD001 / GPT / El Torito"
+                                                       FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="Select ISO / IMG" Click="OnPickIsoClick" Style="{StaticResource SecondaryButtonStyle}" />
+                                    </Grid>
+                                </Border>
+
+                                <UniformGrid Columns="2" Margin="0,0,0,12">
+                                    <StackPanel Margin="0,0,6,8">
+                                        <TextBlock Text="Partition Scheme" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <ComboBox x:Name="PartitionSchemeCombo" Style="{StaticResource DarkComboBoxStyle}" SelectedIndex="0">
+                                            <ComboBoxItem Content="GPT" />
+                                            <ComboBoxItem Content="MBR" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Margin="6,0,0,8">
+                                        <TextBlock Text="Target System" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <ComboBox x:Name="TargetSystemCombo" Style="{StaticResource DarkComboBoxStyle}" SelectedIndex="0">
+                                            <ComboBoxItem Content="UEFI (non CSM)" />
+                                            <ComboBoxItem Content="BIOS or UEFI" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,6,0">
+                                        <TextBlock Text="File System" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <ComboBox x:Name="FileSystemCombo" Style="{StaticResource DarkComboBoxStyle}" SelectedIndex="0">
+                                            <ComboBoxItem Content="FAT32" />
+                                            <ComboBoxItem Content="NTFS" />
+                                            <ComboBoxItem Content="exFAT" />
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Margin="6,0,0,0">
+                                        <TextBlock Text="Volume Label" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <TextBox x:Name="VolumeLabelBox" Text="USBTOOLKIT" Style="{StaticResource DarkTextBoxStyle}" />
+                                    </StackPanel>
+                                </UniformGrid>
+
+                                <Border Background="#2A1C16" BorderBrush="#643B2B" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,12">
+                                    <TextBlock Text="Notice: Raw sector writing locks &amp; dismounts the selected USB drive and erases all existing partitions."
+                                               FontSize="11" Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" />
+                                </Border>
+
+                                <ProgressBar x:Name="WriteProgressBar" Height="10" Minimum="0" Maximum="100" Value="0"
+                                             Background="#0E1419" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,6" />
+                                <TextBlock x:Name="WriteStatusText" Text="Ready" FontSize="11" FontFamily="Consolas"
+                                           Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="StartFlashBtn" Grid.Column="0" Content="START RAW USB WRITE"
+                                            Click="OnStartFlashClick" Style="{StaticResource PrimaryButtonStyle}" />
+                                    <Button x:Name="CancelFlashBtn" Grid.Column="1" Content="Cancel" Click="OnCancelFlashClick"
+                                            Margin="8,0,0,0" IsEnabled="False" Style="{StaticResource SecondaryButtonStyle}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Right: Ventoy Multi-Boot & Visual Boot Background -->
+                        <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="VENTOY MULTI-BOOT &amp; VISUAL THEME" FontSize="11" FontWeight="Bold" Foreground="{StaticResource BlueBrush}" />
+                                <TextBlock Text="Boot Menu Background &amp; GRUB2 Pack" FontSize="17" FontWeight="Bold" Margin="0,2,0,12" />
+
+                                <!-- Live 16:9 GRUB2 Boot Preview -->
+                                <Border CornerRadius="10" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Height="185" ClipToBounds="True" Margin="0,0,0,12">
+                                    <Grid>
+                                        <Image x:Name="VentoyPreviewImage" Source="Assets/boot_bg_obsidian_grid.jpg" Stretch="UniformToFill" />
+                                        <Border Background="#7A0B0F12" Padding="16">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock x:Name="VentoyPreviewTitle" Text="UsbToolkit Multi-Boot · Lefreid Khalil"
+                                                           FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10" />
+                                                <Border Background="#38C1F477" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="8,5" Margin="0,0,0,4">
+                                                    <TextBlock Text="▶  Windows 11 24H2 x64 (UEFI)" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource AccentBrush}" />
+                                                </Border>
+                                                <Border Background="#20182129" CornerRadius="6" Padding="8,5" Margin="0,0,0,4">
+                                                    <TextBlock Text="    Ubuntu 24.04.1 LTS Desktop" FontFamily="Consolas" FontSize="11" Foreground="#BDC8D0" />
+                                                </Border>
+                                                <TextBlock x:Name="VentoyPreviewFooter" Text="1920x1080 · GUI · Timeout 10s"
+                                                           FontSize="10" FontFamily="Consolas" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Theme Background Selector -->
+                                <UniformGrid Columns="4" Margin="0,0,0,10">
+                                    <Button Content="Obsidian" Tag="obsidian_grid" Click="OnSelectVentoyTheme" Margin="0,0,4,0" Style="{StaticResource SecondaryButtonStyle}" />
+                                    <Button Content="Circuit" Tag="circuit_dark" Click="OnSelectVentoyTheme" Margin="2,0,2,0" Style="{StaticResource SecondaryButtonStyle}" />
+                                    <Button Content="Aurora" Tag="aurora_slate" Click="OnSelectVentoyTheme" Margin="2,0,2,0" Style="{StaticResource SecondaryButtonStyle}" />
+                                    <Button Content="Custom..." Click="OnPickCustomVentoyBg" Margin="4,0,0,0" Style="{StaticResource SecondaryButtonStyle}" />
+                                </UniformGrid>
+
+                                <!-- ISO Queue -->
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="Ventoy ISO Queue" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
+                                    <Button Content="+ Add ISO" HorizontalAlignment="Right" Click="OnAddVentoyIsoClick" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" />
+                                </Grid>
+                                <ListBox x:Name="VentoyIsoList" Height="95" Background="#0E1419" BorderBrush="{StaticResource BorderBrush}"
+                                         Foreground="{StaticResource TextPrimaryBrush}" FontFamily="Consolas" FontSize="11" Margin="0,0,0,12" />
+
+                                <Button Content="EXPORT VENTOY VISUAL PACK (.ZIP)" Click="OnExportVentoyPackClick" Style="{StaticResource PrimaryButtonStyle}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
+                <!-- DEVICES & HASH TAB -->
+                <StackPanel x:Name="DevicesTabPanel" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left: Checksum Verifier -->
+                        <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="ISO &amp; CHECKSUM VERIFIER" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AmberBrush}" />
+                                <TextBlock Text="MD5 · SHA-1 · SHA-256 · SHA-512" FontSize="17" FontWeight="Bold" Margin="0,2,0,12" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="ComputeHashBtn" Grid.Column="0" Content="Compute Checksums for Selected ISO"
+                                            Click="OnComputeHashesClick" Style="{StaticResource PrimaryButtonStyle}" />
+                                    <Button x:Name="CancelHashBtn" Grid.Column="1" Content="Cancel" Click="OnCancelHashClick"
+                                            Margin="8,0,0,0" IsEnabled="False" Style="{StaticResource SecondaryButtonStyle}" />
+                                </Grid>
+
+                                <ProgressBar x:Name="HashProgressBar" Height="8" Minimum="0" Maximum="100" Value="0"
+                                             Background="#0E1419" Foreground="{StaticResource BlueBrush}" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Expected SHA-256 / MD5 to compare:" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <TextBox x:Name="ExpectedHashBox" TextChanged="OnExpectedHashChanged" Style="{StaticResource DarkTextBoxStyle}" Margin="0,0,0,8" />
+                                <TextBlock x:Name="HashMatchStatusText" Text="Run checksum calculation to verify image integrity."
+                                           FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10" />
+
+                                <TextBox x:Name="HashResultsBox" IsReadOnly="True" TextWrapping="Wrap" Height="165"
+                                         FontFamily="Consolas" FontSize="11" VerticalScrollBarVisibility="Auto"
+                                         Style="{StaticResource DarkTextBoxStyle}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Right: Rufus WUE Builder -->
+                        <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="WINDOWS USER EXPERIENCE (WUE)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
+                                <TextBlock Text="Generate autounattend.xml" FontSize="17" FontWeight="Bold" Margin="0,2,0,12" />
+
+                                <CheckBox x:Name="WueBypassTpm" IsChecked="True" Content="Remove requirement for 4GB+ RAM, Secure Boot and TPM 2.0"
+                                          Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                                <CheckBox x:Name="WueBypassNro" IsChecked="True" Content="Remove requirement for an online Microsoft account (BypassNRO)"
+                                          Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                                <CheckBox x:Name="WueCreateLocal" IsChecked="True" Content="Create a local administrator account"
+                                          Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                                <CheckBox x:Name="WueDisableBitlocker" IsChecked="True" Content="Disable BitLocker automatic device encryption"
+                                          Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                                <CheckBox x:Name="WueDisableTelemetry" IsChecked="True" Content="Disable data collection / telemetry"
+                                          Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                                <CheckBox x:Name="WueClassicMenu" IsChecked="False" Content="Restore Windows 10 classic context menu"
+                                          Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12" />
+
+                                <TextBlock Text="Local Account Username" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <TextBox x:Name="WueLocalUserBox" Text="User" Style="{StaticResource DarkTextBoxStyle}" Margin="0,0,0,12" />
+
+                                <Button Content="SAVE AUTOUNATTEND.XML" Click="OnSaveAutounattendClick" Style="{StaticResource PrimaryButtonStyle}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
+                <!-- SETTINGS TAB -->
+                <StackPanel x:Name="SettingsTabPanel" Visibility="Collapsed">
+                    <Border Style="{StaticResource CardStyle}" MaxWidth="680">
+                        <StackPanel>
+                            <TextBlock Text="APPLICATION SETTINGS &amp; CREDITS" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
+                            <TextBlock Text="UsbToolkit for Windows (.NET 8 WPF + Win32)" FontSize="18" FontWeight="Bold" Margin="0,2,0,14" />
+
+                            <CheckBox x:Name="OptListUsbHdd" IsChecked="True" Content="List USB Hard Drives (External USB HDD / SSD via IOCTL BusTypeUsb)"
+                                      Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12" Checked="OnScanUsbClick" Unchecked="OnScanUsbClick" />
+
+                            <Border Style="{StaticResource InnerBoxStyle}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Tool Name: UsbToolkit" FontSize="12" FontWeight="SemiBold" />
+                                    <TextBlock Text="Developer: Lefreid Khalil" FontSize="12" Foreground="{StaticResource AccentBrush}" Margin="0,4,0,0" />
+                                    <TextBlock Text="Runtime: Native .NET 8 WPF · Win32 kernel32.dll P/Invoke · Zero WebView"
+                                               FontSize="11" FontFamily="Consolas" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Footer Status Bar -->
+        <Border Grid.Row="2" Background="#0E1419" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,8">
+            <Grid>
+                <TextBlock x:Name="FooterStatusText" Text="UsbToolkit Ready · Developer: Lefreid Khalil"
+                           FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Text="v4.17.0 · Win32 + Ventoy" FontSize="11" FontFamily="Consolas"
+                           HorizontalAlignment="Right" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
